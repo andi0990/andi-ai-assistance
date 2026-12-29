@@ -8,11 +8,11 @@
 *{box-sizing:border-box}
 :root{--c:#00b8e6;--bg:#050b18;--panel:#0a2138;--fs:20px}
 body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#fff;display:flex;flex-direction:column;height:100dvh}
-header{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#071a30;border-bottom:1px solid #0d2b4d}
-.logo{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--c),#01579b 65%,#001a33);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-size:13px;line-height:1.1;flex-shrink:0}
-h1{margin:0;color:var(--c);font-size:27px;letter-spacing:4px}
-.ready{color:#b3e5fc;font-size:13px;letter-spacing:2px;margin-top:3px}
-#gear{margin-left:auto;background:none;border:none;color:#fff;font-size:30px}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#071a30;border-bottom:1px solid #0d2b4d}
+.logo{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--c),#01579b 65%,#001a33);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-size:11px;line-height:1.1;flex-shrink:0}
+h1{margin:0;color:var(--c);font-size:22px;letter-spacing:3px}
+.ready{color:#b3e5fc;font-size:10px;letter-spacing:1px;margin-top:2px}
+#gear{margin-left:auto;background:none;border:none;color:#fff;font-size:24px}
 #settings{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10}
 #panel{position:absolute;right:0;top:0;bottom:0;width:86%;max-width:340px;background:#071a30;padding:20px;overflow-y:auto}
 #panel h2{color:var(--c);margin-top:0}
@@ -29,10 +29,10 @@ h1{margin:0;color:var(--c);font-size:27px;letter-spacing:4px}
 #preview{display:none;padding:8px 14px;background:#071a30;align-items:center;gap:10px;font-size:16px}
 #preview img{height:56px;border-radius:8px}
 #preview button{background:#c62828;color:#fff;border:none;border-radius:50%;width:30px;height:30px}
-form{display:flex;gap:8px;padding:12px 14px 16px;align-items:center}
-.round{width:54px;height:54px;border-radius:50%;background:var(--panel);color:var(--c);font-size:23px;flex-shrink:0;border:1px solid #14507e}
+form{display:flex;gap:6px;padding:8px 10px 10px;align-items:center}
+.round{width:42px;height:42px;border-radius:50%;background:var(--panel);color:var(--c);font-size:18px;flex-shrink:0;border:1px solid #14507e}
 #send{background:var(--c);color:#fff}
-#input{flex:1;padding:17px 18px;border:1px solid #14507e;border-radius:28px;background:var(--panel);color:#fff;font-size:19px;outline:none;min-width:0}
+#input{flex:1;padding:11px 14px;border:1px solid #14507e;border-radius:22px;background:var(--panel);color:#fff;font-size:16px;outline:none;min-width:0}
 </style>
 </head>
 <body>
@@ -223,8 +223,6 @@ $("form").onsubmit=async e=>{
   imageData=null;$("preview").style.display="none";$("file").value="";
   chat.scrollTop=chat.scrollHeight;
 };
-
-addMsg("Assalamualaikum! Ni ne ANDI AI Assistant. Ina jin harsuna duka: Hausa, English, Arabic, Spanish, Chinese, Japanese da sauransu. Ka rubuta min da kowane harshe.","ai");
 </script>
 </body>
 </html>
