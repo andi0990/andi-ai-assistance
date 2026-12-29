@@ -50,7 +50,7 @@ form{display:flex;gap:8px;padding:12px 14px 16px;align-items:center}
 <label>Sunanka</label>
 <input id="sname" placeholder="Misali: Usama">
 <label>Harshe / Language</label>
-<select id="slang"><option value="ha-NG">Hausa</option><option value="en-US">English</option><option value="ar-SA">Arabic</option></select>
+<select id="slang"><option value="ha-NG">Hausa</option><option value="en-US">English</option><option value="ar-SA">Arabic</option><option value="es-ES">Spanish</option><option value="zh-CN">Chinese</option><option value="ja-JP">Japanese</option><option value="fr-FR">French</option><option value="pt-PT">Portuguese</option><option value="de-DE">German</option><option value="hi-IN">Hindi</option><option value="ur-PK">Urdu</option><option value="tr-TR">Turkish</option><option value="ru-RU">Russian</option><option value="ko-KR">Korean</option><option value="it-IT">Italian</option><option value="yo-NG">Yoruba</option><option value="ig-NG">Igbo</option><option value="sw-KE">Swahili</option></select>
 <label>Murya / Voice</label>
 <select id="svoice"><option value="on">On</option><option value="off">Off</option></select>
 <label>Colour</label>
@@ -206,7 +206,7 @@ $("form").onsubmit=async e=>{
   }
 
   const wait=addMsg("ANDI AI yana tunani...","ai");
-  const system="You are ANDI AI Assistant, created by USAMA ANDI IDRIS."+(cfg.name?" The user's name is "+cfg.name+".":"")+" Always reply in the same language the user used: Hausa, Arabic or English. If asked who created you, say USAMA ANDI IDRIS created you.";
+  const system="You are ANDI AI Assistant, created by USAMA ANDI IDRIS."+(cfg.name?" The user's name is "+cfg.name+".":"")+" You understand and speak ALL languages fluently: Hausa, English, Arabic, Spanish, Chinese, Japanese, French, Portuguese, German, Hindi, Urdu, Turkish, Russian, Korean, Italian, Yoruba, Igbo, Swahili and every other language. Detect the language of the user's message and always reply in that same language. If the user asks you to translate, translate accurately. If asked who created you, say USAMA ANDI IDRIS created you.";
   let userContent=text||"Me ke cikin wannan picture din?";
   if(sentImage)userContent=[{type:"text",text:userContent},{type:"image_url",image_url:{url:sentImage}}];
   const messages=[{role:"system",content:system}].concat(history).concat([{role:"user",content:userContent}]);
@@ -224,7 +224,7 @@ $("form").onsubmit=async e=>{
   chat.scrollTop=chat.scrollHeight;
 };
 
-addMsg("Assalamualaikum! Ni ne ANDI AI Assistant. Ka rubuta sako, ko ka danna 📷 ka tura picture, ko ka rubuta 'zana...' in zana maka.","ai");
+addMsg("Assalamualaikum! Ni ne ANDI AI Assistant. Ina jin harsuna duka: Hausa, English, Arabic, Spanish, Chinese, Japanese da sauransu. Ka rubuta min da kowane harshe.","ai");
 </script>
 </body>
 </html>
