@@ -1,1 +1,1 @@
-# andi-ai-assistant 
+# andi-ai-assistance
