@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANDI AI Assistant</title>
+<style>
+*{box-sizing:border-box}
+:root{--c:#00b8e6;--bg:#050b18;--panel:#0a2138}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#fff;display:flex;flex-direction:column;height:100dvh}
+header{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#071a30;border-bottom:1px solid #0d2b4d}
+.logo{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--c),#01579b 65%,#001a33);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-size:12px;line-height:1.1;flex-shrink:0}
+h1{margin:0;color:var(--c);font-size:24px;letter-spacing:4px}
+.ready{color:#b3e5fc;font-size:12px;letter-spacing:2px;margin-top:3px}
+#gear{margin-left:auto;background:none;border:none;color:#fff;font-size:28px}
+#settings{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10}
+#panel{position:absolute;right:0;top:0;bottom:0;width:86%;max-width:340px;background:#071a30;padding:20px;overflow-y:auto}
+#panel h2{color:var(--c);margin-top:0}
+#panel label{display:block;margin:16px 0 6px;color:#b3e5fc;font-size:14px}
+#panel input,#panel select{width:100%;padding:12px;border:1px solid #14507e;border-radius:10px;background:var(--panel);color:#fff;font-size:15px}
+#panel button{width:100%;padding:13px;margin-top:14px;border:none;border-radius:10px;background:var(--c);color:#fff;font-weight:bold;font-size:15px}
+#panel .danger{background:#c62828}
+#chat{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:86%;padding:13px 17px;font-size:17px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+.user{align-self:flex-end;background:#0d5a8a;border-radius:18px 18px 4px 18px}
+.ai{align-self:flex-start;background:#0d2b45;border-left:4px solid var(--c);border-radius:18px 18px 18px 4px}
+.msg img{max-width:100%;border-radius:12px;display:block}
+.msg a{color:var(--c)}
+#preview{display:none;padding:8px 14px;background:#071a30;align-items:center;gap:10px}
+#preview img{height:56px;border-radius:8px}
+#preview button{background:#c62828;color:#fff;border:none;border-radius:50%;width:30px;height:30px}
+form{display:flex;gap:8px;padding:12px 14px 16px;align-items:center}
+.round{width:52px;height:52px;border:none;border-radius:50%;background:var(--panel);color:var(--c);font-size:22px;flex-shrink:0;border:1px solid #14507e}
+#send{background:var(--c);color:#fff}
+#input{flex:1;padding:16px 18px;border:1px solid #14507e;border-radius:28px;background:var(--panel);color:#fff;font-size:16px;outline:none;min-width:0}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">ANDI<br>AI</div>
+<div><h1>ANDI AI</h1><div class="ready">● ASSISTANT IS READY</div></div>
+<button id="gear" type="button">⚙️</button>
+</header>
+
+<div id="settings"><div id="panel">
+<h2>⚙️ Settings</h2>
+<label>Groq API Key</label>
+<input id="skey" type="password" placeholder="gsk_...">
+<label>Sunanka</label>
+<input id="sname" placeholder="Misali: Usama">
+<label>Harshe / Language</label>
+<select id="slang"><option value="ha-NG">Hausa</option><option value="en-US">English</option><option value="ar-SA">Arabic</option></select>
+<label>Murya / Voice</label>
+<select id="svoice"><option value="on">On</option><option value="off">Off</option></select>
+<label>Colour</label>
+<select id="stheme"><option value="#00b8e6">Blue</option><option value="#ab47bc">Purple</option><option value="#00c853">Green</option><option value="#ff7043">Orange</option></select>
+<button id="ssave" type="button">AJIYE SETTINGS</button>
+<button id="sclear" class="danger" type="button">GOGE CHAT</button>
+<button id="sclose" type="button">RUFE</button>
+<p style="color:#7d9bb3;font-size:13px;margin-top:20px">ANDI AI Assistant<br>Created by USAMA ANDI IDRIS</p>
+</div></div>
+
+<div id="chat"></div>
+
+<div id="preview"><img id="pimg"><span>Picture a shirye</span><button id="premove" type="button">✕</button></div>
+
+<form id="form">
+<button class="round" id="attach" type="button">📷</button>
+<input type="file" id="file" accept="image/*" hidden>
+<input id="input" placeholder="Rubuta sakonka..." autocomplete="off">
+<button class="round" id="mic" type="button">🎤</button>
+<button class="round" id="send" type="submit">➤</button>
+</form>
+
+<script>
+const $=id=>document.getElementById(id);
+const chat=$("chat"),input=$("input");
+let history=[],imageData=null,controller=null;
+let cfg=JSON.parse(localStorage.getItem("andi_cfg")||"{}");
+cfg.key=cfg.key||localStorage.getItem("andi_groq_key")||"";
+cfg.name=cfg.name||"";cfg.lang=cfg.lang||"ha-NG";cfg.voice=cfg.voice||"on";cfg.theme=cfg.theme||"#00b8e6";
+
+function applyCfg(){
+  document.documentElement.style.setProperty("--c",cfg.theme);
+  $("skey").value=cfg.key;$("sname").value=cfg.name;
+  $("slang").value=cfg.lang;$("svoice").value=cfg.voice;$("stheme").value=cfg.theme;
+}
+applyCfg();
+
+$("gear").onclick=()=>$("settings").style.display="block";
+$("sclose").onclick=()=>$("settings").style.display="none";
+$("settings").onclick=e=>{if(e.target.id==="settings")$("settings").style.display="none";};
+$("ssave").onclick=()=>{
+  cfg={key:$("skey").value.trim(),name:$("sname").value.trim(),lang:$("slang").value,voice:$("svoice").value,theme:$("stheme").value};
+  localStorage.setItem("andi_cfg",JSON.stringify(cfg));
+  localStorage.setItem("andi_groq_key",cfg.key);
+  applyCfg();$("settings").style.display="none";
+  addMsg("An ajiye settings ✅","ai");
+};
+$("sclear").onclick=()=>{chat.innerHTML="";history=[];$("settings").style.display="none";};
+
+function addMsg(text,cls){
+  const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+function addImage(src,cls,caption){
+  const d=document.createElement("div");d.className="msg "+cls;
+  const img=document.createElement("img");img.src=src;d.appendChild(img);
+  if(caption){const p=document.createElement("div");p.textContent=caption;d.appendChild(p);}
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+function speak(t){
+  if(cfg.voice!=="on")return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang=cfg.lang;speechSynthesis.speak(u);
+}
+
+$("attach").onclick=()=>$("file").click();
+$("file").onchange=()=>{
+  const f=$("file").files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{imageData=r.result;$("pimg").src=imageData;$("preview").style.display="flex";};
+  r.readAsDataURL(f);
+};
+$("premove").onclick=()=>{imageData=null;$("preview").style.display="none";$("file").value="";};
+
+$("mic").onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("Browser dinka baya goyon bayan murya");return;}
+  const rec=new SR();rec.lang=cfg.lang;
+  rec.onresult=e=>{input.value=e.results[0][0].transcript;$("form").requestSubmit();};
+  rec.start();
+};
+
+function editImage(cmd){
+  return new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>{
+      const rotate=cmd.includes("juya")||cmd.includes("rotate");
+      const c=document.createElement("canvas");
+      c.width=rotate?img.height:img.width;c.height=rotate?img.width:img.height;
+      const x=c.getContext("2d");
+      if(cmd.includes("baki")||cmd.includes("black"))x.filter="grayscale(1)";
+      else if(cmd.includes("haske")||cmd.includes("bright"))x.filter="brightness(1.4) contrast(1.1)";
+      else if(cmd.includes("duhu")||cmd.includes("dark"))x.filter="brightness(.65)";
+      else if(cmd.includes("blur"))x.filter="blur(4px)";
+      else if(cmd.includes("cartoon"))x.filter="saturate(2.2) contrast(1.5)";
+      else x.filter="saturate(1.4) contrast(1.15) brightness(1.08)";
+      if(rotate){x.translate(c.width/2,c.height/2);x.rotate(Math.PI/2);x.drawImage(img,-img.width/2,-img.height/2);}
+      else x.drawImage(img,0,0);
+      resolve(c.toDataURL("image/jpeg",.92));
+    };
+    img.src=imageData;
+  });
+}
+
+$("form").onsubmit=async e=>{
+  e.preventDefault();
+  const text=input.value.trim();
+  if(!text&&!imageData)return;
+  if(!cfg.key){$("settings").style.display="block";alert("Ka saka API key a Settings tukuna");return;}
+  input.value="";
+  const cmd=text.toLowerCase();
+  const sentImage=imageData;
+
+  if(sentImage)addImage(sentImage,"user",text);
+  else addMsg(text,"user");
+
+  const editWords=["gyara","edit","baki","black","haske","bright","duhu","dark","blur","juya","rotate","cartoon","filter"];
+  if(sentImage&&editWords.some(w=>cmd.includes(w))){
+    const wait=addMsg("Ina gyara picture din...","ai");
+    const edited=await editImage(cmd);
+    wait.remove();
+    const d=addImage(edited,"ai","Ga gyaran ✅");
+    const a=document.createElement("a");a.href=edited;a.download="andi-ai-edit.jpg";a.textContent="⬇ Sauke picture din";
+    d.appendChild(a);
+    imageData=null;$("preview").style.display="none";
+    return;
+  }
+
+  if(cmd.startsWith("zana")||cmd.startsWith("draw")){
+    const prompt=encodeURIComponent(text.replace(/^(zana|draw)\s*/i,""));
+    addImage("https://image.pollinations.ai/prompt/"+prompt+"?width=1024&height=1024&nologo=true","ai","Ga zanen ✅");
+    return;
+  }
+
+  const wait=addMsg("ANDI AI yana tunani...","ai");
+  controller=new AbortController();
+  const system="You are ANDI AI Assistant, created by USAMA ANDI IDRIS."+(cfg.name?" The user's name is "+cfg.name+".":"")+" Always reply in the same language the user used: Hausa, Arabic or English. If asked who created you, say USAMA ANDI IDRIS created you.";
+  let userContent=text||"Me ke cikin wannan picture din?";
+  if(sentImage)userContent=[{type:"text",text:userContent},{type:"image_url",image_url:{url:sentImage}}];
+  const messages=[{role:"system",content:system}].concat(history).concat([{role:"user",content:userContent}]);
+
+  try{
+    const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key},
+      body:JSON.stringify({model:sentImage?"qwen/qwen3.8-27b":"openai/gpt-oss-120b",messages:messages}),
+      signal:controller.signal
+    });
+    const data=await r.json();
+    if(data.choices&&data.choices[0]){
+      const ans=data.choices[0].message.content;
+      wait.textContent=ans;speak(ans);
+      history.push({role:"user",content:text||"[picture]"});
+      history.push({role:"assistant",content:ans});
+    }else if(data.error){wait.textContent="Error: "+data.error.message;}
+    else{wait.textContent="Yi hakuri, ba a samu amsa ba.";}
+  }catch(err){wait.textContent="Ba a samu internet ba, ka duba connection dinka.";}
+  imageData=null;$("preview").style.display="none";$("file").value="";
+  chat.scrollTop=chat.scrollHeight;
+};
+
+addMsg("Assalamualaikum! Ni ne ANDI AI Assistant. Ka rubuta sako, ko ka danna 📷 ka tura picture, ko ka rubuta 'zana...' in zana maka.","ai");
+</script>
+</body>
+</html>
