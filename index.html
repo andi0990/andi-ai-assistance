@@ -179,7 +179,7 @@ $("form").onsubmit=async e=>{
   e.preventDefault();
   const text=input.value.trim();
   if(!text&&!imageData)return;
-  if(!cfg.key){$("settings").style.display="block";alert("Ka saka API key a Settings tukuna");return;}
+  if(!cfg.key){$("settings").style.display="block";alert("Ka danna ⚙️ ka saka API key tukuna");return;}
   input.value="";
   const cmd=text.toLowerCase();
   const sentImage=imageData;
