@@ -240,5 +240,55 @@ $("form").onsubmit=async e=>{
   chat.scrollTop=chat.scrollHeight;
 };
 </script>
+<style>
+html,body{height:100dvh;overflow:hidden}
+#fixedBar{position:fixed!important;left:0;right:0;bottom:0;z-index:60;background:#04101f;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px}
+#fixedBar input,#fixedBar textarea{flex:1;min-width:0}
+body{padding-bottom:86px}
+</style>
+<script>
+const msgInput=[...document.querySelectorAll("input,textarea")].find(e=>
+ (e.placeholder||"").toLowerCase().includes("message")||
+ (e.placeholder||"").toLowerCase().includes("type")
+)||document.querySelector("input,textarea");
+let micBtn=null;
+if(msgInput){
+  let bar=msgInput.parentElement;
+  while(bar&&bar!==document.body&&bar.querySelectorAll("button").length<1)bar=bar.parentElement;
+  if(bar&&bar!==document.body){
+    bar.id="fixedBar";
+    const btns=[...bar.querySelectorAll("button")];
+    micBtn=btns.find(b=>/🎤|🎙|mic/i.test(b.textContent+b.innerHTML))||btns[btns.length-2]||btns[0];
+  }
+}
+let micHTML=micBtn?micBtn.innerHTML:"🎤";
+let micClick=micBtn?micBtn.onclick:null;
+function setMicStop(on){
+  if(!micBtn)return;
+  if(on){
+    micBtn.innerHTML="⏹";
+    micBtn.style.background="#dc2626";
+    micBtn.style.color="#fff";
+    micBtn.style.boxShadow="0 0 18px #dc2626";
+    micBtn.onclick=e=>{
+      e.preventDefault();e.stopPropagation();
+      if("speechSynthesis" in window)speechSynthesis.cancel();
+    };
+  }else{
+    micBtn.innerHTML=micHTML;
+    micBtn.style.background="";
+    micBtn.style.color="";
+    micBtn.style.boxShadow="";
+    micBtn.onclick=micClick;
+  }
+}
+setInterval(()=>{
+  const speaking="speechSynthesis" in window&&
+    (speechSynthesis.speaking||speechSynthesis.pending);
+  setMicStop(speaking);
+  const old=document.getElementById("bigStop");
+  if(old)old.style.display="none";
+},250);
+</script>
 </body>
 </html>
