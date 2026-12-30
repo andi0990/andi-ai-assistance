@@ -290,5 +290,49 @@ setInterval(()=>{
   if(old)old.style.display="none";
 },250);
 </script>
+<style>
+#andiStop{display:none;position:fixed;right:66px;bottom:12px;z-index:9999;width:52px;height:52px;border-radius:50%;background:#dc2626;border:2px solid #fca5a5;color:#fff;font-size:22px;align-items:center;justify-content:center;box-shadow:0 0 22px #dc2626;cursor:pointer}
+</style>
+<button id="andiStop">⏹</button>
+<script>
+const andiStop=document.getElementById("andiStop");
+let stopTimer=null;
+function showStop(){
+  andiStop.style.display="flex";
+  clearTimeout(stopTimer);
+}
+function hideStopSoon(){
+  clearTimeout(stopTimer);
+  stopTimer=setTimeout(()=>andiStop.style.display="none",600);
+}
+andiStop.onclick=()=>{
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  document.querySelectorAll("audio").forEach(a=>{a.pause();a.currentTime=0});
+  andiStop.style.display="none";
+};
+if("speechSynthesis" in window){
+  const realSpeak=speechSynthesis.speak.bind(speechSynthesis);
+  speechSynthesis.speak=function(u){
+    showStop();
+    const oldEnd=u.onend,oldErr=u.onerror;
+    u.onend=e=>{if(oldEnd)oldEnd(e);hideStopSoon()};
+    u.onerror=e=>{if(oldErr)oldErr(e);hideStopSoon()};
+    realSpeak(u);
+  };
+}
+const realPlay=HTMLAudioElement.prototype.play;
+HTMLAudioElement.prototype.play=function(){
+  showStop();
+  this.addEventListener("ended",hideStopSoon);
+  this.addEventListener("pause",hideStopSoon);
+  return realPlay.apply(this,arguments);
+};
+setInterval(()=>{
+  const speaking="speechSynthesis" in window&&
+    (speechSynthesis.speaking||speechSynthesis.pending);
+  const audioPlaying=[...document.querySelectorAll("audio")].some(a=>!a.paused);
+  if(speaking||audioPlaying)showStop();
+},300);
+</script>
 </body>
 </html>
